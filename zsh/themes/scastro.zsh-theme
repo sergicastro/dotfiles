@@ -38,7 +38,7 @@ function my_git_prompt() {
   HAS_UNSTAGED=false
 
   # is branch ahead?
-  if $(echo "$(git log origin/$(current_branch)..HEAD 2> /dev/null)" | grep '^commit' &> /dev/null); then
+  if $(echo "$(git log origin/$(git_current_branch)..HEAD 2> /dev/null)" | grep '^commit' &> /dev/null); then
     STATUS="$STATUS$ZSH_THEME_GIT_PROMPT_AHEAD"
   fi
 
@@ -96,7 +96,7 @@ function my_git_prompt() {
 # Shows how many commits differs from origin remote
 function git_commits() {
   start_time=$(date +%s%N)
-  for remote in tetrateio sergicastro; do
+  for remote in origin sergicastro; do
     remote_start=$(date +%s%N)
     cs="$cs$(git_commits_from_remote $remote)"
     remote_end=$(date +%s%N)
@@ -111,7 +111,7 @@ function git_commits() {
 
 function git_commits_from_remote() {
   local remote="$1"
-  local branch=$(current_branch)
+  local branch=$(git_current_branch)
   if [[ -n $branch ]]; then
     eval 'git branch | grep " $branch\$" > /dev/null'
     local is_branch=$?
@@ -172,7 +172,7 @@ function my_current_branch() {
   # if [[ ! -z $tag ]]; then
   #   echo "($tag)"
   # else
-    echo $(current_branch || echo "(no branch)")
+    echo $(git_current_branch || echo "(no branch)")
   # fi
 }
 

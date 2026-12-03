@@ -50,7 +50,7 @@ setopt no_share_history
 
 # source ~/.zsh/aliases
 source ~/.dotfiles/zsh/aliases
-local custom_aliases="$HOME/.custom-aliases"
+local custom_aliases="$HOME/.zsh-custom-aliases"
 if [[ -f "$custom_aliases" ]]; then
   source $custom_aliases
 elif [[ -d "$custom_aliases" ]]; then
@@ -72,17 +72,7 @@ export TERM=xterm-256color
 export DOTFILES_PATH="$HOME/.dotfiles"
 #export MY_WORKSPACE="$HOME/"
 export PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"
-
-### Added by the Heroku Toolbelt
-export PATH="/usr/local/heroku/bin:$PATH"
-
-### Jenv
-export PATH="$HOME/.jenv/bin:$PATH"
-#eval "$(jenv init -)"
-
-### rbenv
-export PATH="$HOME/.rbenv/bin:$PATH"
-#eval "$(rbenv init -)"
+export PATH="/opt/homebrew/opt/make/libexec/gnubin:$PATH"
 
 ### Go
 export GOPATH=$HOME/go
@@ -95,7 +85,8 @@ if ([ $TILIX_ID ] || [ $VTE_VERSION ]) && [ -f /etc/profile.d/vte.sh ] ; then
   source /etc/profile.d/vte.sh
 fi
 
-export EDITOR=vim
+export EDITOR=nvim
+alias vim='nvim'
 export GPG_TTY=`tty`
 
 ## k8s
@@ -113,16 +104,7 @@ export PATH="$PATH:/usr/local/opt/node@10/bin"
 
 # asdf
 . /opt/homebrew/opt/asdf/libexec/asdf.sh
-
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/Users/sergicastro/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/sergicastro/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/Users/sergicastro/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/sergicastro/google-cloud-sdk/completion.zsh.inc'; fi
 export PATH="/opt/homebrew/opt/curl/bin:$PATH"
-# export PATH="/opt/homebrew/opt/go@1.17/bin:$PATH"
-# export PATH="/opt/homebrew/opt/go@1.18/bin:$PATH"
-# export PATH="/opt/homebrew/opt/go@1.19/bin:$PATH"
 export PATH="$PATH:/Users/sergicastro/Library/Python/3.8/bin"
 export PATH="/opt/homebrew/opt/coreutils/libexec/gnubin:$PATH"
 export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
@@ -136,3 +118,34 @@ export NVM_DIR="$HOME/.nvm"
 
 # add Pulumi ESC to the PATH
 export PATH=$PATH:$HOME/.pulumi/bin
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/Users/sergicastro/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/sergicastro/google-cloud-sdk/path.zsh.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/Users/sergicastro/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/sergicastro/google-cloud-sdk/completion.zsh.inc'; fi
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/Users/sergicastro/.lmstudio/bin"
+# End of LM Studio CLI section
+
+export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+
+# Added by Antigravity
+export PATH="/Users/sergicastro/.antigravity/antigravity/bin:$PATH"
+
+# Claude
+export PATH="$HOME/.local/bin:$PATH"
+
+# Export orbstack docker socket so tools like grype can work with it
+export DOCKER_HOST=unix:///Users/sergicastro/.orbstack/run/docker.sock
+
+# Added by Antigravity
+export PATH="/Users/sergicastro/.antigravity/antigravity/bin:$PATH"
+
+# bun completions
+[ -s "/Users/sergicastro/.bun/_bun" ] && source "/Users/sergicastro/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
