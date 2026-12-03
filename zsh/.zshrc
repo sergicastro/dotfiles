@@ -76,7 +76,7 @@ export PATH="/opt/homebrew/opt/make/libexec/gnubin:$PATH"
 
 ### Go
 export GOPATH=$HOME/go
-export GOPRIVATE=github.com/tetrateio/*,github.com/sergicastro/*
+export GOPRIVATE=github.com/sergicastro/*
 export GOPROXY=https://proxy.golang.org,direct
 export PATH=$PATH:$GOPATH/bin
 

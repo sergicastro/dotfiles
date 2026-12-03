@@ -7,12 +7,6 @@
     email = sergikstro@gmail.com
     signingkey = 5D8F28D9989DBCA8
 
-[includeIf "hasconfig:remote.*.url:*tetrate*/**"]
-    path = .gitconfig-tetrate
-
-[includeIf "hasconfig:remote.*.url:*istio*/**"]
-    path = .gitconfig-tetrate
-
 [core]
     editor = vim
     ; pager = more
