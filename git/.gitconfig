@@ -11,7 +11,7 @@
     editor = vim
     ; pager = more
     pager = less -rFXnM
-    excludesfile = ~/.gitignore
+    excludesfile = ~/.dotfiles/git/gitignore_global
 
 [color]
     status = auto
@@ -40,8 +40,8 @@
     ls = log --graph --show-signature
     lsfull = log --pretty=full --show-signature
     ; git-worktrees
-    wta = "!f() { git worktree add -b \"$1\" \"/Users/sergicastro/workspace/git-worktrees/$1\"; }; f"
-    wtr = "!f() { git worktree remove \"/Users/sergicastro/workspace/git-worktrees/$1\"; }; f"
+    wta = "!f() { git worktree add -b \"$1\" \"$HOME/workspace/git-worktrees/$1\"; }; f"
+    wtr = "!f() { git worktree remove \"$HOME/workspace/git-worktrees/$1\"; }; f"
     wtl = "!f() { git worktree list; }; f"
 
 [apply]
@@ -51,7 +51,7 @@
     pretty = format:%C(yellow)%h%Creset -%C(red)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset
 
 [push]
-    default = matching
+    default = simple
 
 [diff]
     renames = true
