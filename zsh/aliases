@@ -1,16 +1,10 @@
 # Disabled from autocorrect
 alias git='nocorrect git'
 
-# Processes
-alias p='ps aux | grep -i'
-alias sk='sudo kill -9'
-
 # Ask before overwriting or deleting
 alias cp='cp -i'
 alias mv='mv -i'
 alias rm='rm -i'
-
-alias egrep='grep -E --color=auto'
 
 # ssh/scp without host key checks (throwaway hosts)
 alias scpi='scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
@@ -41,9 +35,4 @@ function gitdeletelocalbranches() {
 # List the submodules that have a local branch named $1.
 function git-withbr() {
   BR=$1 git submodule --quiet foreach 'git show-ref --verify --quiet "refs/heads/$BR" && echo "$sm_path"; true'
-}
-
-# Strip DEFINER clauses from a MySQL dump.
-function remove_definer() {
-  sed 's/DEFINER=[^*]*\*/\*/' $1
 }
