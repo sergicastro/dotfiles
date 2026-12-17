@@ -2,11 +2,6 @@
   templatedir = ~/.gittemplate
 	defaultBranch = main
 
-[user]
-    name = Sergi Castro
-    email = sergikstro@gmail.com
-    signingkey = 5D8F28D9989DBCA8
-
 [core]
     editor = vim
     ; pager = more
@@ -65,3 +60,8 @@
 
 [tag]
     gpgsign = true
+
+; Machine-specific identity and signing key ([user] name, email, signingkey).
+; Kept last so its values win. Template: local.example/gitconfig.local
+[include]
+    path = ~/.gitconfig.local

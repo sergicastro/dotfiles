@@ -1,0 +1,10 @@
+# Template for ~/.gitconfig.local: identity and signing key, not versioned.
+# Copy it with: cp ~/.dotfiles/local.example/gitconfig.local ~/.gitconfig.local
+# It is included last by ~/.gitconfig, so it can override anything set before.
+# commit.gpgsign and tag.gpgsign are on, so set signingkey before committing
+# (list keys with: gpg --list-secret-keys --keyid-format=long).
+
+[user]
+    name = Your Name
+    email = you@example.com
+    signingkey = YOUR_GPG_KEY_ID
