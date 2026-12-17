@@ -6,19 +6,40 @@
 # - KUBE_PS1_ENABLED
 # - TCTL_PS1_ENABLED
 # - ASDF_GOLANG
+#
+# Other settings:
+# - ZSH_THEME_GIT_REMOTES: remotes to compare the current branch with
+#   (array or space-separated string, default: origin)
+# - OHMYZSH_DEBUG: set to "true" to log timings to $LOG_FILE
 
 # Defaul pluings enabled
 export OHMYZSH_GIT="on"
 export ASDF_GOLANG="on"
 
+# Remotes shown in the git prompt, unless already set
+(( ${+ZSH_THEME_GIT_REMOTES} )) || ZSH_THEME_GIT_REMOTES=(origin)
+
 LOG_FILE=/tmp/ohmyzsh-debug.log
+
+# $EPOCHSECONDS, $EPOCHREALTIME and strftime, so timing needs no external date
+zmodload zsh/datetime
 
 function log(){
   if [[ "${OHMYZSH_DEBUG}" != "true" ]]; then
     return
   fi
 
-  echo "$(date +%Y-%m-%d\ %H:%H:%S\ %s) $@" >> $LOG_FILE
+  echo "$(strftime '%Y-%m-%d %H:%M:%S %s' $EPOCHSECONDS) $@" >> $LOG_FILE
+}
+
+# log_elapsed <label> <start>: logs the ms elapsed since <start> ($EPOCHREALTIME)
+function log_elapsed(){
+  if [[ "${OHMYZSH_DEBUG}" != "true" ]]; then
+    return
+  fi
+
+  local -i elapsed=$(( (EPOCHREALTIME - $2) * 1000 ))
+  log "$1 took\t${elapsed}ms"
 }
 
 log "START"
@@ -28,7 +49,7 @@ function my_git_prompt() {
     return
   fi
 
-  start_time=$(date +%s%N)
+  local start_time=$EPOCHREALTIME
 
   tester=$(git rev-parse --git-dir 2> /dev/null) || return
   
@@ -88,25 +109,20 @@ function my_git_prompt() {
 
   echo "$ZSH_THEME_GIT_PROMPT_PREFIX$ZSH_THEME_GIT_COMMITS$ZSH_THEME_GIT_DIFF_RESUME$ZSH_GIT_CUST_BRANCH$STATUS$ZSH_THEME_GIT_PROMPT_SUFFIX"
 
-  end_time=$(date +%s%N)
-  execution_time=$(( (end_time - start_time) / 1000000 ))
-  log "my_git_prompt took\t${execution_time}ms"
+  log_elapsed "my_git_prompt" $start_time
 }
 
-# Shows how many commits differs from origin remote
+# Shows how many commits differs from each remote in ZSH_THEME_GIT_REMOTES
 function git_commits() {
-  start_time=$(date +%s%N)
-  for remote in origin sergicastro; do
-    remote_start=$(date +%s%N)
+  local start_time=$EPOCHREALTIME
+  local cs="" remote remote_start
+  for remote in ${=ZSH_THEME_GIT_REMOTES}; do
+    remote_start=$EPOCHREALTIME
     cs="$cs$(git_commits_from_remote $remote)"
-    remote_end=$(date +%s%N)
-    remote_exec_time=$(( (remote_end - remote_start) / 1000000 ))
-    log "remote $remote took\t${remote_exec_time}ms"
+    log_elapsed "remote $remote" $remote_start
   done
   echo "$cs"
-  end_time=$(date +%s%N)
-  execution_time=$(( (end_time - start_time) / 1000000 ))
-  log "git_commits took\t${execution_time}ms"
+  log_elapsed "git_commits" $start_time
 }
 
 function git_commits_from_remote() {
@@ -214,7 +230,7 @@ function env_version()
 
 # kube ps1
 function my_kube_ps1(){
-    start_time=$(date +%s%N)
+    local start_time=$EPOCHREALTIME
     if [[ "on" == "$KUBE_PS1_ENABLED" ]]; then
         message="$(kube_ps1)"
         if [[ "on" == "$TCTL_PS1_ENABLED" ]]; then
@@ -222,24 +238,18 @@ function my_kube_ps1(){
             if [[ "$?" == "0" ]]; then
               message+="[$tctl_profile]"
             fi
-            end_time=$(date +%s%N)
-            execution_time=$(( (end_time - start_time) / 1000000 ))
-            log "tctl_profile took\t${execution_time}ms"
+            log_elapsed "tctl_profile" $start_time
             tctl_version="$(tctl version --local-only | grep -e 'v[[:digit:]].*$' -o)"
             if [[ "$?" == "0" ]]; then
               message+=" $tctl_version"
             fi
-            end_time=$(date +%s%N)
-            execution_time=$(( (end_time - start_time) / 1000000 ))
-            log "tctl_version took\t${execution_time}ms"
+            log_elapsed "tctl_version" $start_time
         fi
 
         echo "$message"
         echo '└ '
     fi
-    end_time=$(date +%s%N)
-    execution_time=$(( (end_time - start_time) / 1000000 ))
-    log "my_kube_ps1 took\t${execution_time}ms"
+    log_elapsed "my_kube_ps1" $start_time
 }
 
 # asdf
@@ -257,7 +267,7 @@ function asdf_golang(){
     return
   fi
 
-  start_time=$(date +%s%N)
+  local start_time=$EPOCHREALTIME
   root=$(git rev-parse --show-toplevel 2>/dev/null)
   if [[ $? != 0 ]]; then
     return
@@ -265,9 +275,7 @@ function asdf_golang(){
   if [[ -f "$root/go.mod" ]]; then
     echo "go@$(asdf_current golang)"
   fi
-  end_time=$(date +%s%N)
-  execution_time=$(( (end_time - start_time) / 1000000 ))
-  log "asdf_golang took\t${execution_time}ms"
+  log_elapsed "asdf_golang" $start_time
 }
 
 # git theming
