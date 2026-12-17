@@ -1,70 +1,49 @@
 # Disabled from autocorrect
 alias git='nocorrect git'
-alias vim='nocorrect vim'
 
-# Aliases
+# Processes
 alias p='ps aux | grep -i'
-alias k='kill -9'
 alias sk='sudo kill -9'
-alias n='LANG=C sudo netstat -putan | grep -i'
 
-alias poff='sudo shutdown 1 "Powering off $HOSTNAME"'
-alias colorlog='ccze -A'
-
+# Ask before overwriting or deleting
 alias cp='cp -i'
 alias mv='mv -i'
 alias rm='rm -i'
 
-alias egrep='egrep --color=auto'
+alias egrep='grep -E --color=auto'
 
-alias mvnc='mvn clean'
-alias mvnp='mvn package'
-alias mvni='mvn install'
-alias mvnt='mvn test'
-alias mvncp='mvn clean package'
-alias mvnci='mvn clean install'
-alias mvnciall='mvn clean install -Dtest.suite=all -Dit.suite=all -fae'
-alias mvncinone='mvn clean install -Dtest.suite=none -Dit.suite=none -fae'
-alias mvnct='mvn clean test'
-alias mvntd='mvn cargo:deploy'
-alias mvntu='mvn cargo:undeploy'
-alias mvntr='mvn cargo:redeploy'
-alias mvndt='mvn dependency:tree'
-alias mvndci='mvnDebug clean install'
-alias -g winkto=" -Dmaven.failsafe.debug  -Dwink.client.readTimeout=10000000 -Dwink.client.connectTimeout=1000000"
-# alias -g MVNDBGG=" -Dmaven.surefire.debug  -Dwink.client.readTimeout=10000000 -Dwink.client.connectTimeout=1000000"
-
-alias mysqlk='mysql -u root -proot'
-
-alias tomCatalina='sudo /opt/tomcat/bin/catalina.sh'
-
+# ssh/scp without host key checks (throwaway hosts)
 alias scpi='scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
 alias sshi='ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
 
-# alias vim='vim_tmux'
-
-# Functions
-function vim_tmux() { tmux new -d "vim $*" \; attach }
-
-function gitdelete() { for g in `git ss | grep D | cut -d" " -f3` ; git rm -f $g; }
-function gitdeletenew() { for g in `git ss | grep '??' | cut -d" " -f2` ; rm -r $g; }
-function gitdeletelocalbranches() { git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 <(git branch -vv | grep origin) | awk '{print $1}' | xargs git branch -D }
-
-# while java 7 keep existing in some projects
-alias mvn7='JAVA_HOME=/usr/lib/jvm/java-7-oracle/jre mvn'
-
-function git-withbr() {
-    # To allow proper input variable substitution we need to construct the string command this way.
-    # We want the input variable to be substituted *before* running the command, but all the git and
-    # other commands to be not substituted and run in each submodule
-    CMD="if [[ $(git branch --list "
-    CMD+=${1}
-    CMD+=") =~ "
-    CMD+=${1}
-    CMD+=" ]]; then echo $(basename $(pwd)); fi "
-    git submodule --quiet foreach "${CMD}"
+# git rm the tracked files deleted from the working tree.
+function gitdelete() {
+  local -a files=(${(0)"$(git ls-files -z --deleted)"})
+  (( $#files )) || return 0
+  git rm -f --quiet -- $files
 }
 
-function remove_definer(){
-    sed 's/DEFINER=[^*]*\*/\*/' ${1}
+# Delete untracked files and directories (ignored ones are kept), asking for each.
+function gitdeletenew() {
+  local -a files=(${(0)"$(git ls-files -z --others --exclude-standard --directory)"})
+  (( $#files )) || return 0
+  command rm -ri -- $files
+}
+
+# Delete local branches whose upstream branch is gone (run `git fetch --prune` first).
+function gitdeletelocalbranches() {
+  local b
+  for b in ${(f)"$(git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | awk '$2 == "[gone]" { print $1 }')"}; do
+    git branch -D $b
+  done
+}
+
+# List the submodules that have a local branch named $1.
+function git-withbr() {
+  BR=$1 git submodule --quiet foreach 'git show-ref --verify --quiet "refs/heads/$BR" && echo "$sm_path"; true'
+}
+
+# Strip DEFINER clauses from a MySQL dump.
+function remove_definer() {
+  sed 's/DEFINER=[^*]*\*/\*/' $1
 }
