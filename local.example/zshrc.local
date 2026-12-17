@@ -1,0 +1,7 @@
+# Template for ~/.zshrc.local: machine-specific settings that are not versioned.
+# Copy it with: cp ~/.dotfiles/local.example/zshrc.local ~/.zshrc.local
+# It is sourced last by ~/.zshrc, so it can override anything set before.
+
+# export GOPRIVATE="github.com/sergicastro/*,github.com/my-company/*"
+# export PATH="$HOME/my-tools/bin:$PATH"
+# alias work='cd ~/work'
