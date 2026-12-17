@@ -1,6 +1,10 @@
 # Entrypoint: oh-my-zsh setup, then topic files in zsh/conf.d/, then ~/.zshrc.local.
 
-# Directory of this file, following the ~/.zshrc symlink.
+# Directory of this file, following the ~/.zshrc symlink, so conf.d/ is found next to
+# whichever .zshrc is loaded (e.g. a worktree copy):
+#   %x       path of the file being sourced (prompt escape)
+#   (%):-%x  expand that escape in a parameter expansion with no variable name
+#   :A       absolute path, symlinks resolved;  :h  its directory (dirname)
 _zshrc_dir=${${(%):-%x}:A:h}
 export DOTFILES_PATH=${_zshrc_dir:h}
 
