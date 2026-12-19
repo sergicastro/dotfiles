@@ -3,7 +3,8 @@
 # Optional work tools live in Brewfile.work.
 #
 # Not in Homebrew, install by hand:
-#   - oh-my-zsh (zsh/.zshrc):  sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+#   - oh-my-zsh (zsh/.zshrc), cloned over ssh (its installer would also rewrite ~/.zshrc):
+#       git clone git@github.com:ohmyzsh/ohmyzsh.git ~/.oh-my-zsh
 #   - Go, through asdf (zsh/conf.d/go.zsh, theme's go prompt):
 #       asdf plugin add golang && asdf install golang latest && asdf set -u golang latest
 #   - Node, through nvm (zsh/conf.d/node.zsh):  nvm install --lts
