@@ -1,0 +1,34 @@
+# Optional work tools. Install on top of the base Brewfile:
+#   brew bundle --file=~/.dotfiles/Brewfile.work
+# zsh/conf.d only loads each of these when it is installed.
+#
+# Not in Homebrew, install by hand:
+#   - Pulumi ESC, into ~/.pulumi/bin (zsh/conf.d/cloud.zsh):
+#       curl -fsSL https://get.pulumi.com/esc/install.sh | sh
+#   - GKE auth plugin for kubectl (USE_GKE_GCLOUD_AUTH_PLUGIN in zsh/conf.d/k8s.zsh):
+#       gcloud components install gke-gcloud-auth-plugin
+#   - tctl, shown in the prompt when TCTL_PS1_ENABLED=on (zsh theme): from its vendor.
+#   - rapture: no Homebrew package; install from its vendor if needed.
+
+# --- Kubernetes (zsh/conf.d/k8s.zsh; kube-ps1 is used by the theme's prompt) ---
+brew "kubernetes-cli"
+brew "helm"
+brew "kube-ps1"
+
+# --- Cloud (zsh/conf.d/cloud.zsh) ---
+# Note: the cask installs under $HOMEBREW_PREFIX/share/google-cloud-sdk, while
+# cloud.zsh sources ~/google-cloud-sdk/*.zsh.inc (the manual install location).
+cask "gcloud-cli"
+cask "orbstack"       # docker engine; cloud.zsh points DOCKER_HOST at its socket
+brew "pulumi"
+
+# --- Databases (zsh/conf.d/path.zsh adds libpq/bin: psql, pg_dump) ---
+brew "libpq"
+
+# --- Other work tools ---
+brew "bun"
+brew "grype"          # image scanning against OrbStack's docker
+
+# --- Apps no longer referenced by zsh; uncomment if wanted ---
+# cask "lm-studio"
+# cask "antigravity"
