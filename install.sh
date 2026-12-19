@@ -240,7 +240,8 @@ link_configs() {
   link "$DOTFILES/git/templatedir" "$HOME/.gittemplate" || true
 
   [[ -d $HOME/.gnupg ]] || run mkdir -p "$HOME/.gnupg"
-  if [[ ! -d $HOME/.gnupg || $(stat -f %Lp "$HOME/.gnupg") != 700 ]]; then
+  # /usr/bin/stat: GNU coreutils (Brewfile) may come first in PATH, with another syntax.
+  if [[ ! -d $HOME/.gnupg || $(/usr/bin/stat -f %Lp "$HOME/.gnupg") != 700 ]]; then
     run chmod 700 "$HOME/.gnupg"
   fi
   if link "$DOTFILES/gpg/gpg-agent.conf" "$HOME/.gnupg/gpg-agent.conf"; then
