@@ -56,14 +56,15 @@ pretty() {
 }
 
 # Run a command that changes the system, or only print it with --dry-run.
+# A failure stops the script, also where set -e is off (inside if, || and &&).
 run() {
-  CHANGES=$((CHANGES + 1))
   if (( DRY_RUN )); then
     printf '  would run: %s\n' "$*"
   else
     printf '  + %s\n' "$*"
-    "$@"
+    "$@" || die "failed (exit $?): $*"
   fi
+  CHANGES=$((CHANGES + 1))
 }
 
 manual() { MANUAL+=("$1"); }
@@ -116,7 +117,9 @@ check_prerequisites() {
     run xcode-select --install
     note "a real run stops here until the install finishes"
   else
-    run xcode-select --install || true
+    CHANGES=$((CHANGES + 1))
+    printf '  + xcode-select --install\n'
+    xcode-select --install || true
     die "finish the Command Line Tools install in the dialog, then run this script again."
   fi
 
@@ -137,7 +140,12 @@ check_prerequisites() {
   confirm "Homebrew is missing. Install it now?" \
     || die "Homebrew is required. Install it with:
     /bin/bash -c \"\$(curl -fsSL $url)\""
-  run /bin/bash -c "$(curl -fsSL "$url")"
+  local script
+  script=$(curl -fsSL "$url") || die "could not download the Homebrew installer from $url"
+  # shellcheck disable=SC2016  # the $(...) is printed, not run
+  printf '  + /bin/bash -c "$(curl -fsSL %s)"\n' "$url"
+  /bin/bash -c "$script" || die "the Homebrew installer failed"
+  CHANGES=$((CHANGES + 1))
   brew_bin=$(find_brew) || die "Homebrew installed, but brew was not found."
   eval "$("$brew_bin" shellenv)"
 }
@@ -149,11 +157,13 @@ bundle() {
   [[ -f $file ]] || die "missing $file"
   if ! command -v brew >/dev/null 2>&1; then
     run brew bundle install --no-upgrade --file "$file"
-  elif brew bundle check --no-upgrade --file "$file" >/dev/null 2>&1; then
+  # HOMEBREW_NO_AUTO_UPDATE: "bundle" would otherwise update Homebrew, even in --dry-run.
+  elif HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --file "$file" >/dev/null 2>&1; then
     ok "${file##*/}: everything installed"
   else
     if (( DRY_RUN )); then
-      brew bundle check --no-upgrade --verbose --file "$file" 2>&1 | sed 's/^/  /' || true
+      HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --verbose --file "$file" 2>&1 \
+        | sed 's/^/  /' || true
     fi
     run brew bundle install --no-upgrade --file "$file"
   fi
@@ -171,18 +181,26 @@ install_packages() {
 
 check_github_ssh() {
   step "GitHub SSH access"
-  local out
-  # ssh -T exits 1 even on success; the greeting says whether the key was accepted.
+  local out known_hosts=() tmp=""
   # accept-new trusts github.com's host key the first time (a new Mac has none yet).
+  # --dry-run writes that key to a temporary file instead of ~/.ssh/known_hosts.
+  if (( DRY_RUN )); then
+    tmp=$(mktemp)
+    known_hosts=(-o "UserKnownHostsFile=$tmp")
+  fi
+  # ssh -T exits 1 even on success; the greeting says whether the key was accepted.
   out=$(ssh -T -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
-    git@github.com 2>&1 || true)
+    -o LogLevel=ERROR ${known_hosts[@]+"${known_hosts[@]}"} git@github.com 2>&1 || true)
+  [[ -z $tmp ]] || rm -f "$tmp"
   if [[ $out == *"successfully authenticated"* ]]; then
     ok "${out%%!*}"
     return
   fi
   local help="GitHub over SSH does not work (ssh -T git@github.com):
     ${out:-no output}
-Git is used over ssh only. Create a key and add it to GitHub, then run this again:
+Git is used over ssh only. If your key has a passphrase, load it first:
+    ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+Otherwise create a key and add it to GitHub, then run this again:
     ssh-keygen -t ed25519 -C \"\$(whoami)@\$(hostname -s)\"
     pbcopy < ~/.ssh/id_ed25519.pub   # paste at https://github.com/settings/ssh/new
     ssh -T git@github.com"
@@ -211,14 +229,18 @@ install_oh_my_zsh() {
 # --- 6. symlinks -------------------------------------------------------------------
 
 # Point $2 at $1. A file or directory already there is moved to $BACKUP_DIR first.
-# Returns 0 when the link was (or would be) changed, 1 when it was already right.
+# Sets LINK_CHANGED=1 when the link was (or would be) changed, 0 when it was already
+# right. Not a return code: calling it under if or || would turn off set -e inside.
+LINK_CHANGED=0
 link() {
   local src=$1 dest=$2
+  LINK_CHANGED=0
   [[ -e $src ]] || die "missing $src"
   if [[ -L $dest && $(readlink "$dest") == "$src" ]]; then
     ok "$(pretty "$dest") -> $(pretty "$src")"
-    return 1
+    return 0
   fi
+  LINK_CHANGED=1
   [[ -d $(dirname "$dest") ]] || run mkdir -p "$(dirname "$dest")"
   if [[ -L $dest ]]; then
     note "$(pretty "$dest") points at $(readlink "$dest"); replacing it"
@@ -228,23 +250,25 @@ link() {
     [[ -d $(dirname "$backup") ]] || run mkdir -p "$(dirname "$backup")"
     run mv "$dest" "$backup"
   fi
-  run ln -s "$src" "$dest"
+  # -n: never follow $dest into a directory it may still point at.
+  run ln -sn "$src" "$dest"
 }
 
 link_configs() {
   step "Symlinks"
-  link "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc" || true
+  link "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
   link "$DOTFILES/zsh/themes/scastro.zsh-theme" \
-    "${ZSH_CUSTOM:-$OMZ_DIR/custom}/themes/scastro.zsh-theme" || true
-  link "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig" || true
-  link "$DOTFILES/git/templatedir" "$HOME/.gittemplate" || true
+    "${ZSH_CUSTOM:-$OMZ_DIR/custom}/themes/scastro.zsh-theme"
+  link "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
+  link "$DOTFILES/git/templatedir" "$HOME/.gittemplate"
 
   [[ -d $HOME/.gnupg ]] || run mkdir -p "$HOME/.gnupg"
   # /usr/bin/stat: GNU coreutils (Brewfile) may come first in PATH, with another syntax.
   if [[ ! -d $HOME/.gnupg || $(/usr/bin/stat -f %Lp "$HOME/.gnupg") != 700 ]]; then
     run chmod 700 "$HOME/.gnupg"
   fi
-  if link "$DOTFILES/gpg/gpg-agent.conf" "$HOME/.gnupg/gpg-agent.conf"; then
+  link "$DOTFILES/gpg/gpg-agent.conf" "$HOME/.gnupg/gpg-agent.conf"
+  if (( LINK_CHANGED )); then
     # Restart the agent so it reads the new pinentry-program.
     if (( DRY_RUN )) || command -v gpgconf >/dev/null 2>&1; then
       run gpgconf --kill gpg-agent
