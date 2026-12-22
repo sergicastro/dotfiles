@@ -4,7 +4,6 @@
 # Enable or disable plugins by setting the following variables to "on" or "off":
 # - OHMYZSH_GIT
 # - KUBE_PS1_ENABLED
-# - TCTL_PS1_ENABLED
 # - ASDF_GOLANG
 #
 # Other settings:
@@ -232,21 +231,7 @@ function env_version()
 function my_kube_ps1(){
     local start_time=$EPOCHREALTIME
     if [[ "on" == "$KUBE_PS1_ENABLED" ]]; then
-        message="$(kube_ps1)"
-        if [[ "on" == "$TCTL_PS1_ENABLED" ]]; then
-            tctl_profile="$(tctl config profiles get-current)"
-            if [[ "$?" == "0" ]]; then
-              message+="[$tctl_profile]"
-            fi
-            log_elapsed "tctl_profile" $start_time
-            tctl_version="$(tctl version --local-only | grep -e 'v[[:digit:]].*$' -o)"
-            if [[ "$?" == "0" ]]; then
-              message+=" $tctl_version"
-            fi
-            log_elapsed "tctl_version" $start_time
-        fi
-
-        echo "$message"
+        echo "$(kube_ps1)"
         echo '└ '
     fi
     log_elapsed "my_kube_ps1" $start_time

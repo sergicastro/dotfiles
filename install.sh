@@ -369,9 +369,6 @@ check_manual_steps() {
   if ! command -v gke-gcloud-auth-plugin >/dev/null 2>&1; then
     manual "GKE auth plugin: gcloud components install gke-gcloud-auth-plugin"
   fi
-  if ! command -v tctl >/dev/null 2>&1; then
-    manual "tctl: install from its vendor"
-  fi
   if ! command -v rapture >/dev/null 2>&1; then
     manual "rapture: install from its vendor (no Homebrew package)"
   fi
