@@ -7,7 +7,6 @@
 #       curl -fsSL https://get.pulumi.com/esc/install.sh | sh
 #   - GKE auth plugin for kubectl (USE_GKE_GCLOUD_AUTH_PLUGIN in zsh/conf.d/k8s.zsh):
 #       gcloud components install gke-gcloud-auth-plugin
-#   - tctl, shown in the prompt when TCTL_PS1_ENABLED=on (zsh theme): from its vendor.
 #   - rapture: no Homebrew package; install from its vendor if needed.
 
 # --- Kubernetes (zsh/conf.d/k8s.zsh; kube-ps1 is used by the theme's prompt) ---
