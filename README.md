@@ -2,8 +2,6 @@
 
 My macOS setup: zsh with [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh) and the `scastro` theme, git (GPG-signed commits, a pre-push hook that blocks force pushes to `master`/`main`), gpg-agent with `pinentry-mac`, Homebrew packages, Node through nvm and Go through asdf. macOS on Apple Silicon only.
 
-![scastro zsh theme](.screenshots/zhs-theme-1.0.png)
-
 ## New-Mac setup
 
 1. Install the Xcode Command Line Tools: `xcode-select --install`
