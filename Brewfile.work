@@ -15,8 +15,8 @@ brew "helm"
 brew "kube-ps1"
 
 # --- Cloud (zsh/conf.d/cloud.zsh) ---
-# Note: the cask installs under $HOMEBREW_PREFIX/share/google-cloud-sdk, while
-# cloud.zsh sources ~/google-cloud-sdk/*.zsh.inc (the manual install location).
+# cloud.zsh sources the SDK's *.zsh.inc from $HOMEBREW_PREFIX/share/google-cloud-sdk
+# (where this cask installs it), falling back to ~/google-cloud-sdk (a manual install).
 cask "gcloud-cli"
 cask "orbstack"       # docker engine; cloud.zsh points DOCKER_HOST at its socket
 brew "pulumi"
