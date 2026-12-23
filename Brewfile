@@ -6,7 +6,7 @@
 #   - oh-my-zsh (zsh/.zshrc), cloned over ssh (its installer would also rewrite ~/.zshrc):
 #       git clone git@github.com:ohmyzsh/ohmyzsh.git ~/.oh-my-zsh
 #   - Go, through asdf (zsh/conf.d/go.zsh, theme's go prompt):
-#       asdf plugin add golang && asdf install golang latest && asdf set -u golang latest
+#       asdf plugin add golang git@github.com:asdf-community/asdf-golang.git && asdf install golang latest && asdf set -u golang latest
 #   - Node, through nvm (zsh/conf.d/node.zsh):  nvm install --lts
 
 # --- Git and signing (git/.gitconfig signs commits and tags; gpg/gpg-agent.conf) ---
@@ -27,6 +27,9 @@ brew "curl"
 # --- Language version managers ---
 brew "nvm"    # Node (zsh/conf.d/node.zsh); also needs: mkdir -p ~/.nvm
 brew "asdf"   # Go only (oh-my-zsh asdf plugin, zsh/conf.d/go.zsh, theme)
+
+# --- Dev checks (.github/workflows/test.yml, docs/development.md) ---
+brew "shellcheck"
 
 # --- Java (zsh/conf.d/path.zsh adds openjdk/bin when present) ---
 brew "openjdk"
